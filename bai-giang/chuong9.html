@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài giảng IGCSE CS - Chương 9: Cơ sở dữ liệu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .prose {
+            max-width: 80ch;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .prose h2 {
+            border-left: 4px solid #2563eb; /* blue-600 */
+            padding-left: 1rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1e3a8a; /* blue-900 */
+        }
+        .prose h3 {
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1d4ed8; /* blue-700 */
+        }
+        .prose code {
+            background-color: #eff6ff; /* blue-100 */
+            color: #1e40af; /* blue-800 */
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .prose pre {
+            background-color: #0f172a; /* slate-900 */
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .prose table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        .prose th, .prose td {
+            border: 1px solid #e2e8f0; /* slate-200 */
+            padding: 0.75rem 1rem;
+            text-align: left;
+        }
+        .prose th {
+            background-color: #f1f5f9; /* slate-100 */
+            color: #1e3a8a; /* blue-900 */
+            font-weight: 600;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e2e8f0; /* slate-200 */
+            transition: box-shadow 0.3s ease-in-out;
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .tag {
+            display: inline-block;
+            background-color: #dbeafe; /* blue-200 */
+            color: #1e40af; /* blue-800 */
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen bg-white shadow-xl transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <div class="h-16 flex items-center justify-center bg-blue-800">
+            <h2 class="text-white text-2xl font-bold">Mục lục</h2>
+        </div>
+        <nav class="mt-4 px-2">
+            <ul>
+                <li><a href="#gioi-thieu" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">1. Giới thiệu</a></li>
+                <li><a href="#cau-truc" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">2. Cấu trúc</a></li>
+                <li><a href="#kieu-du-lieu" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">3. Kiểu dữ liệu</a></li>
+                <li><a href="#khoa-chinh-xac-thuc" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">4. Khóa chính & Xác thực</a></li>
+                <li><a href="#sql" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">5. SQL</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div id="main-content" class="lg:ml-64 transition-all duration-300 ease-in-out">
+        <header class="bg-blue-800 text-white shadow-lg sticky top-0 z-30">
+            <div class="container mx-auto px-6 h-16 flex justify-between items-center">
+                <div class="flex items-center">
+                    <button id="sidebar-toggle" class="lg:hidden p-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white mr-4">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold tracking-tight">Chương 9: Cơ sở dữ liệu</h1>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-6 py-10">
+            
+            <!-- Action Buttons -->
+            <div class="mb-10 flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
+                <a href="#" class="w-full sm:w-auto flex-1 text-center bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-5 border border-slate-300 rounded-lg shadow-sm transition-colors flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Chương trước
+                </a>
+                <a href="#" class="w-full sm:w-auto flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-5 rounded-lg shadow-md transition-colors flex items-center justify-center">
+                    Chương sau
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+                 <a href="#" class="w-full sm:w-auto flex-1 text-center bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-5 rounded-lg shadow-md transition-colors flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    Bài tập
+                </a>
+            </div>
+
+            <div class="prose">
+                <!-- Section 1: Giới thiệu về Cơ sở dữ liệu -->
+                <section id="gioi-thieu">
+                    <h2>1. Giới thiệu về Cơ sở dữ liệu</h2>
+                    <div class="card">
+                        <h3 class="!mt-0">1.1. Cơ sở dữ liệu là gì?</h3>
+                        <p>Cơ sở dữ liệu (Database) là một bộ sưu tập dữ liệu có cấu trúc, cho phép mọi người trích xuất thông tin theo cách đáp ứng nhu cầu của họ. Dữ liệu có thể bao gồm văn bản, số, hình ảnh, hoặc bất cứ thứ gì có thể được lưu trữ trên máy tính.</p>
+                        <p>Trong khuôn khổ IGCSE, chúng ta chỉ tập trung vào <strong>cơ sở dữ liệu một bảng (single-table database)</strong>.</p>
+
+                        <h3>1.2. Tại sao Cơ sở dữ liệu lại hữu ích?</h3>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                            <li><strong>Tính nhất quán:</strong> Mọi thay đổi hoặc bổ sung chỉ cần thực hiện một lần.</li>
+                            <li><strong>Dữ liệu dùng chung:</strong> Mọi người đều sử dụng cùng một bộ dữ liệu.</li>
+                            <li><strong>Không trùng lặp:</strong> Dữ liệu chỉ được lưu trữ một lần, tránh lãng phí dung lượng.</li>
+                        </ul>
+
+                         <h3>1.3. Ứng dụng của Cơ sở dữ liệu</h3>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                            <li><strong>Lưu trữ thông tin về con người:</strong> bệnh nhân trong bệnh viện, học sinh trong trường học.</li>
+                            <li><strong>Lưu trữ thông tin về sự vật:</strong> xe ô tô cần bán, sách trong thư viện.</li>
+                            <li><strong>Lưu trữ thông tin về sự kiện:</strong> đặt phòng khách sạn, kết quả các cuộc đua.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Section 2: Cấu trúc -->
+                <section id="cau-truc">
+                    <h2>2. Cấu trúc của một bảng dữ liệu</h2>
+                    <div class="card">
+                        <p>Dữ liệu trong cơ sở dữ liệu được lưu trữ trong các <strong>bảng (tables)</strong>. Mỗi bảng bao gồm nhiều <strong>bản ghi (records)</strong>, và mỗi bản ghi lại bao gồm nhiều <strong>trường (fields)</strong>.</p>
+                         <div class="text-center my-6 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                            <p class="text-sm text-slate-600 italic"></p>
+                            <p class="text-xs text-slate-500 mt-1">Minh họa: Một bảng dữ liệu với các hàng (records) và cột (fields) được đánh dấu rõ ràng.</p>
+                        </div>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                            <li><strong>Bảng (Table):</strong> Chứa dữ liệu về một loại đối tượng, con người hoặc sự kiện. Ví dụ: Bảng <code>HOCSINH</code>.</li>
+                            <li><strong>Bản ghi (Record):</strong> Là một hàng (row) trong bảng, chứa dữ liệu về một đối tượng cụ thể. Ví dụ: thông tin của học sinh "Nguyễn Văn A".</li>
+                            <li><strong>Trường (Field):</strong> Là một cột (column) trong bảng, chứa một mẩu thông tin cụ thể về đối tượng. Ví dụ: trường <code>HoTen</code>, <code>NgaySinh</code>.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Section 3: Kiểu dữ liệu -->
+                <section id="kieu-du-lieu">
+                    <h2>3. Các kiểu dữ liệu cơ bản (Data Types)</h2>
+                    <div class="card">
+                        <p>Mỗi trường trong cơ sở dữ liệu cần được xác định một kiểu dữ liệu. Kiểu dữ liệu quy định cách dữ liệu được lưu trữ, hiển thị và các thao tác có thể thực hiện trên nó.</p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kiểu dữ liệu (Syllabus)</th>
+                                    <th>Mô tả</th>
+                                    <th>Ví dụ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="tag">Text / Alphanumeric</span></td>
+                                    <td>Một chuỗi các ký tự, chữ cái và số.</td>
+                                    <td>"Nguyễn Văn A", "Lớp 10A1"</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Character</span></td>
+                                    <td>Một ký tự duy nhất.</td>
+                                    <td>'A', 'M' (Nam), 'F' (Nữ)</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Boolean</span></td>
+                                    <td>Chỉ có hai giá trị: Đúng (True/Yes/1) hoặc Sai (False/No/0).</td>
+                                    <td>Đã tốt nghiệp (True/False)</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Integer</span></td>
+                                    <td>Số nguyên (không có phần thập phân).</td>
+                                    <td>15, 2024</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Real</span></td>
+                                    <td>Số thực (có thể có phần thập phân).</td>
+                                    <td>9.5, 150.75</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Date/Time</span></td>
+                                    <td>Dữ liệu ngày tháng và/hoặc thời gian.</td>
+                                    <td>"25/12/2024", "14:30:00"</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                 <!-- Section 4: Khóa chính và Xác thực -->
+                <section id="khoa-chinh-xac-thuc">
+                    <h2>4. Khóa chính và Xác thực dữ liệu</h2>
+                    <div class="card">
+                        <h3>4.1. Khóa chính (Primary Key)</h3>
+                        <p><strong>Khóa chính</strong> là một trường (hoặc một tập hợp các trường) dùng để <strong>xác định duy nhất</strong> mỗi bản ghi trong một bảng. Giá trị trong trường khóa chính không được phép lặp lại.</p>
+                        <p>Ví dụ: Trong bảng <code>HOCSINH</code>, trường <code>MaHocSinh</code> sẽ là một khóa chính lý tưởng vì mỗi học sinh có một mã số duy nhất.</p>
+
+                        <h3>4.2. Xác thực dữ liệu (Validation)</h3>
+                        <p><strong>Xác thực dữ liệu</strong> là quá trình kiểm tra để đảm bảo dữ liệu được nhập vào cơ sở dữ liệu là hợp lệ, hợp lý và có ý nghĩa. Ví dụ, một quy tắc xác thực có thể yêu cầu trường <code>DiemSo</code> phải là một số trong khoảng từ 0 đến 10.</p>
+                    </div>
+                </section>
+
+                <!-- Section 5: SQL -->
+                <section id="sql">
+                    <h2>5. Ngôn ngữ truy vấn có cấu trúc (SQL)</h2>
+                    <div class="card">
+                        <p><strong>SQL (Structured Query Language)</strong> là ngôn ngữ tiêu chuẩn để tương tác với cơ sở dữ liệu. Nó được sử dụng để truy xuất, thêm, sửa, xóa dữ liệu.</p>
+
+                        <h3>Các câu lệnh SQL chính</h3>
+                        <p>Một câu lệnh SQL thường bắt đầu bằng <code>SELECT</code> và <code>FROM</code>.</p>
+                        
+                        <h4 class="font-semibold text-slate-800 mt-4">Lệnh <code>SELECT</code></h4>
+                        <p>Dùng để chọn các trường (cột) bạn muốn hiển thị.</p>
+                        <pre><code class="language-sql">-- Chọn các trường cụ thể
+SELECT TenBenhNhan, TenBacSi;
+-- Chọn tất cả các trường
+SELECT *;</code></pre>
+
+                        <h4 class="font-semibold text-slate-800 mt-4">Lệnh <code>FROM</code></h4>
+                        <p>Chỉ định bảng mà bạn muốn lấy dữ liệu từ đó.</p>
+                        <pre><code class="language-sql">FROM BENHNHAN;</code></pre>
+
+                        <h4 class="font-semibold text-slate-800 mt-4">Mệnh đề <code>WHERE</code></h4>
+                        <p>Dùng để lọc các bản ghi (hàng) dựa trên một điều kiện cụ thể.</p>
+                        <pre><code class="language-sql">-- Lấy danh sách bệnh nhân của bác sĩ 'Mr Smith'
+SELECT MaBenhVien, Ho, Ten
+FROM BENHNHAN
+WHERE TenBacSi = 'Mr Smith';</code></pre>
+
+                        <h4 class="font-semibold text-slate-800 mt-4">Mệnh đề <code>ORDER BY</code></h4>
+                        <p>Sắp xếp kết quả trả về theo thứ tự tăng dần (<code>ASC</code> - mặc định) hoặc giảm dần (<code>DESC</code>).</p>
+                        <pre><code class="language-sql">-- Sắp xếp bệnh nhân theo Tên (alphabetical) giảm dần
+SELECT MaBenhVien, Ho, Ten
+FROM BENHNHAN
+ORDER BY Ten DESC;</code></pre>
+
+                        <h4 class="font-semibold text-slate-800 mt-4">Hàm tổng hợp: <code>COUNT</code> và <code>SUM</code></h4>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><code>COUNT()</code>: Đếm số lượng bản ghi thỏa mãn điều kiện.</li>
+                            <li><code>SUM()</code>: Tính tổng giá trị của một trường số.</li>
+                        </ul>
+                        <pre><code class="language-sql">-- Đếm số lượng bệnh nhân ở phòng số 7
+SELECT COUNT(*)
+FROM BENHNHAN
+WHERE SoPhong = 7;</code></pre>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <footer class="bg-slate-900 text-white mt-12">
+            <div class="container mx-auto px-6 py-6 text-center text-slate-400">
+                <p>&copy; 2024 - Bài giảng được tạo dựa trên tài liệu IGCSE Computer Science.</p>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('main-content');
+            const navLinks = sidebar.querySelectorAll('.nav-link');
+
+            // Toggle sidebar on mobile
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('-translate-x-full');
+                });
+            }
+
+            // Close sidebar when a link is clicked on mobile
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 1024) { // Tailwind's lg breakpoint
+                        sidebar.classList.add('-translate-x-full');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

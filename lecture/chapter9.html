@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IGCSE CS Lecture - Chapter 9: Databases</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .prose {
+            max-width: 80ch;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .prose h2 {
+            border-left: 4px solid #2563eb; /* blue-600 */
+            padding-left: 1rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1e3a8a; /* blue-900 */
+        }
+        .prose h3 {
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1d4ed8; /* blue-700 */
+        }
+        .prose code {
+            background-color: #eff6ff; /* blue-100 */
+            color: #1e40af; /* blue-800 */
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .prose pre {
+            background-color: #0f172a; /* slate-900 */
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .prose table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        .prose th, .prose td {
+            border: 1px solid #e2e8f0; /* slate-200 */
+            padding: 0.75rem 1rem;
+            text-align: left;
+        }
+        .prose th {
+            background-color: #f1f5f9; /* slate-100 */
+            color: #1e3a8a; /* blue-900 */
+            font-weight: 600;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e2e8f0; /* slate-200 */
+            transition: box-shadow 0.3s ease-in-out;
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .tag {
+            display: inline-block;
+            background-color: #dbeafe; /* blue-200 */
+            color: #1e40af; /* blue-800 */
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen bg-white shadow-xl transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <div class="h-16 flex items-center justify-center bg-blue-800">
+            <h2 class="text-white text-2xl font-bold">Table of Contents</h2>
+        </div>
+        <nav class="mt-4 px-2">
+            <ul>
+                <li><a href="#introduction" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">1. Introduction</a></li>
+                <li><a href="#structure" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">2. Structure</a></li>
+                <li><a href="#data-types" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">3. Data Types</a></li>
+                <li><a href="#key-validation" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">4. Primary Key & Validation</a></li>
+                <li><a href="#sql" class="nav-link block py-2.5 px-4 rounded-md text-slate-700 hover:bg-blue-100 hover:text-blue-800 font-medium transition-colors">5. SQL</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div id="main-content" class="lg:ml-64 transition-all duration-300 ease-in-out">
+        <header class="bg-blue-800 text-white shadow-lg sticky top-0 z-30">
+            <div class="container mx-auto px-6 h-16 flex justify-between items-center">
+                <div class="flex items-center">
+                    <button id="sidebar-toggle" class="lg:hidden p-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white mr-4">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold tracking-tight">Chapter 9: Databases</h1>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-6 py-10">
+            
+            <!-- Action Buttons -->
+            <div class="mb-10 flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
+                <a href="#" class="w-full sm:w-auto flex-1 text-center bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-5 border border-slate-300 rounded-lg shadow-sm transition-colors flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Previous Chapter
+                </a>
+                <a href="#" class="w-full sm:w-auto flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-5 rounded-lg shadow-md transition-colors flex items-center justify-center">
+                    Next Chapter
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+                 <a href="#" class="w-full sm:w-auto flex-1 text-center bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-5 rounded-lg shadow-md transition-colors flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    Exercises
+                </a>
+            </div>
+
+            <div class="prose">
+                <!-- Section 1: Introduction to Databases -->
+                <section id="introduction">
+                    <h2>1. Introduction to Databases</h2>
+                    <div class="card">
+                        <h3 class="!mt-0">1.1. What is a Database?</h3>
+                        <p>A database is a structured collection of data that allows people to extract information in a way that meets their needs. The data can include text, numbers, pictures, or anything that can be stored on a computer.</p>
+                        <p>In the IGCSE scope, we focus only on <strong>single-table databases</strong>.</p>
+
+                        <h3>1.2. Why are Databases useful?</h3>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                            <li><strong>Consistency:</strong> Any changes or additions only need to be made once.</li>
+                            <li><strong>Shared Data:</strong> Everyone uses the same set of data.</li>
+                            <li><strong>No Duplication:</strong> Data is stored only once, which avoids wasting space.</li>
+                        </ul>
+
+                         <h3>1.3. Applications of Databases</h3>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                            <li><strong>Storing information about people:</strong> patients in a hospital, pupils at a school.</li>
+                            <li><strong>Storing information about things:</strong> cars for sale, books in a library.</li>
+                            <li><strong>Storing information about events:</strong> hotel bookings, results of races.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Section 2: Structure -->
+                <section id="structure">
+                    <h2>2. Structure of a Data Table</h2>
+                    <div class="card">
+                        <p>Data in a database is stored in <strong>tables</strong>. Each table consists of many <strong>records</strong>, and each record is made up of several <strong>fields</strong>.</p>
+                         <div class="text-center my-6 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                            <p class="text-sm text-slate-600 italic"></p>
+                            <p class="text-xs text-slate-500 mt-1">Illustration: A data table with rows (records) and columns (fields) clearly marked.</p>
+                        </div>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                            <li><strong>Table:</strong> Contains data about one type of item, person, or event. Example: A <code>STUDENT</code> table.</li>
+                            <li><strong>Record:</strong> A row in a table that contains data about a single item. Example: information about the student "John Doe".</li>
+                            <li><strong>Field:</strong> A column in a table that contains a specific piece of information about the item. Example: a <code>FullName</code> field, a <code>DateOfBirth</code> field.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Section 3: Data Types -->
+                <section id="data-types">
+                    <h2>3. Basic Data Types</h2>
+                    <div class="card">
+                        <p>Each field in a database needs to be assigned a data type. A data type classifies how the data is stored, displayed, and what operations can be performed on the stored value.</p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data Type (Syllabus)</th>
+                                    <th>Description</th>
+                                    <th>Example</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="tag">Text / Alphanumeric</span></td>
+                                    <td>A string of characters, letters, and numbers.</td>
+                                    <td>"John Doe", "Class 10A1"</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Character</span></td>
+                                    <td>A single character.</td>
+                                    <td>'A', 'M' (Male), 'F' (Female)</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Boolean</span></td>
+                                    <td>Only has two values: True (or Yes/1) or False (or No/0).</td>
+                                    <td>Graduated (True/False)</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Integer</span></td>
+                                    <td>A whole number (no decimal part).</td>
+                                    <td>15, 2024</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Real</span></td>
+                                    <td>A number that can have a decimal part.</td>
+                                    <td>9.5, 150.75</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">Date/Time</span></td>
+                                    <td>Date and/or time data.</td>
+                                    <td>"25/12/2024", "14:30:00"</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                 <!-- Section 4: Primary Key & Validation -->
+                <section id="key-validation">
+                    <h2>4. Primary Key and Data Validation</h2>
+                    <div class="card">
+                        <h3>4.1. Primary Key</h3>
+                        <p>A <strong>primary key</strong> is a field (or a set of fields) that <strong>uniquely identifies</strong> each record in a table. The value in the primary key field cannot be repeated.</p>
+                        <p>For example, in a <code>STUDENT</code> table, the <code>StudentID</code> field would be an ideal primary key because each student has a unique ID number.</p>
+
+                        <h3>4.2. Data Validation</h3>
+                        <p><strong>Data validation</strong> is the process of checking to ensure that the data entered into the database is valid, sensible, and meaningful. For example, a validation rule might require that the <code>Score</code> field must be a number between 0 and 10.</p>
+                    </div>
+                </section>
+
+                <!-- Section 5: SQL -->
+                <section id="sql">
+                    <h2>5. Structured Query Language (SQL)</h2>
+                    <div class="card">
+                        <p><strong>SQL (Structured Query Language)</strong> is the standard language for interacting with databases. It is used to retrieve, add, modify, and delete data.</p>
+
+                        <h3>Main SQL Commands</h3>
+                        <p>An SQL command usually starts with <code>SELECT</code> and <code>FROM</code>.</p>
+                        
+                        <h4 class="font-semibold text-slate-800 mt-4">The <code>SELECT</code> Command</h4>
+                        <p>Used to select the fields (columns) you want to display.</p>
+                        <pre><code class="language-sql">-- Select specific fields
+SELECT PatientName, DoctorName;
+-- Select all fields
+SELECT *;</code></pre>
+
+                        <h4 class="font-semibold text-slate-800 mt-4">The <code>FROM</code> Command</h4>
+                        <p>Specifies the table you want to retrieve data from.</p>
+                        <pre><code class="language-sql">FROM PATIENTS;</code></pre>
+
+                        <h4 class="font-semibold text-slate-800 mt-4">The <code>WHERE</code> Clause</h4>
+                        <p>Used to filter records (rows) based on a specific condition.</p>
+                        <pre><code class="language-sql">-- Get a list of patients for 'Mr Smith'
+SELECT HospitalNumber, FirstName, LastName
+FROM PATIENTS
+WHERE Consultant = 'Mr Smith';</code></pre>
+
+                        <h4 class="font-semibold text-slate-800 mt-4">The <code>ORDER BY</code> Clause</h4>
+                        <p>Sorts the result set in ascending (<code>ASC</code> - default) or descending (<code>DESC</code>) order.</p>
+                        <pre><code class="language-sql">-- Sort patients by last name in descending alphabetical order
+SELECT HospitalNumber, FirstName, LastName
+FROM PATIENTS
+ORDER BY LastName DESC;</code></pre>
+
+                        <h4 class="font-semibold text-slate-800 mt-4">Aggregate Functions: <code>COUNT</code> and <code>SUM</code></h4>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><code>COUNT()</code>: Counts the number of records that match a condition.</li>
+                            <li><code>SUM()</code>: Calculates the total value of a numeric field.</li>
+                        </ul>
+                        <pre><code class="language-sql">-- Count the number of patients in ward 7
+SELECT COUNT(*)
+FROM PATIENTS
+WHERE WardNumber = 7;</code></pre>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <footer class="bg-slate-900 text-white mt-12">
+            <div class="container mx-auto px-6 py-6 text-center text-slate-400">
+                <p>&copy; 2024 - Lecture created based on IGCSE Computer Science materials.</p>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('main-content');
+            const navLinks = sidebar.querySelectorAll('.nav-link');
+
+            // Toggle sidebar on mobile
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('-translate-x-full');
+                });
+            }
+
+            // Close sidebar when a link is clicked on mobile
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 1024) { // Tailwind's lg breakpoint
+                        sidebar.classList.add('-translate-x-full');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
